@@ -20,8 +20,8 @@ export const DATA_FILES = {
 export const SPORTS = [
   { id: 'tennis_court', label: 'Tennis' },
   { id: 'basketball_court', label: 'Basketball' },
-  { id: 'rectangular_field', label: 'Soccer / football field' },
-  { id: 'baseball_diamond', label: 'Baseball / softball' },
+  { id: 'rectangular_field', label: 'Soccer / Football' },
+  { id: 'baseball_diamond', label: 'Baseball' },
 ];
 
 // A 10-minute walk, the goals document's access threshold. The model defines
@@ -30,7 +30,7 @@ export const WALK_THRESHOLD_MIN = 10;
 
 // Access score 0 (no facility types within a 10-minute walk) to 4 (all four).
 // Low scores are the warm colors so gaps stand out.
-export const SCORE_COLORS = ['#b2182b', '#ef8a62', '#f7f7f7', '#67a9cf', '#2166ac'];
+export const SCORE_COLORS = ['#b2182b', '#ef8a62', '#ab6f96', '#67a9cf', '#2166ac'];
 export const MAX_SCORE = SCORE_COLORS.length - 1;
 
 // Facility dots. Model detections use the brand lime so they read apart from
