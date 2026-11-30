@@ -89,3 +89,29 @@ html, body, #root { margin: 0; height: 100%; }
   border: 1px solid var(--brand); background: #fff; color: var(--brand);
 }
 .btn:active { background: var(--brand); color: #fff; }
+
+/* Verify / reject buttons on a detection */
+.verdict-buttons { display: flex; gap: 8px; margin-bottom: 4px; }
+.btn.active { background: var(--brand); color: #fff; }
+.btn.reject { border-color: #b2182b; color: #b2182b; }
+.btn.reject.active { background: #b2182b; color: #fff; }
+
+
+/* Reviewer sign-in, top right of the top bar */
+.account { margin-left: auto; position: relative; display: flex; align-items: center; gap: 8px; }
+.account-email { font-size: 12px; opacity: 0.85; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-btn {
+  min-height: 36px; padding: 6px 12px; border-radius: 999px; font-size: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; color: #fff; white-space: nowrap;
+}
+/* No room for the email on phones; the button alone is enough. */
+@media (max-width: 480px) { .account-email { display: none; } }
+.signin-popover {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 10;
+  width: min(300px, calc(100vw - 32px)); padding: 12px;
+  display: flex; flex-direction: column; gap: 8px; font-size: 14px;
+  background: var(--surface); color: var(--ink);
+  border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+.signin-popover input { min-height: 40px; padding: 6px 10px; font-size: 16px; border: 1px solid var(--line); border-radius: 8px; }
+.error { color: #b2182b; }

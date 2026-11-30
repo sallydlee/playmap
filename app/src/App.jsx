@@ -6,7 +6,10 @@ import Legend from './components/Legend.jsx';
 import NeighborhoodPanel from './components/NeighborhoodPanel.jsx';
 import FacilityPanel from './components/FacilityPanel.jsx';
 import ExportPanel from './components/ExportPanel.jsx';
+import ReviewerSignIn from './components/ReviewerSignIn.jsx';
 import { loadData } from './lib/data.js';
+import { fetchVerdicts, saveVerdict, deleteVerdict } from './lib/verdicts.js';
+import { supabase } from './lib/supabase.js';
 
 export default function App() {
   const [data, setData] = useState(null);
@@ -16,9 +19,27 @@ export default function App() {
   const [selectedGeoid, setSelectedGeoid] = useState(null);
   const [selectedFacilityId, setSelectedFacilityId] = useState(null);
   const [showDetections, setShowDetections] = useState(true);
+  const [verdicts, setVerdicts] = useState({});
+  const [verdictError, setVerdictError] = useState(null);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
     loadData().then(setData).catch((e) => setError(e.message));
+  }, []);
+
+  // Everyone's verdicts, read once when the page opens.
+  useEffect(() => {
+    fetchVerdicts()
+      .then(setVerdicts)
+      .catch((e) => setVerdictError(`Could not load reviews: ${e.message}`));
+  }, []);
+
+  // Track the signed-in reviewer (null when signed out).
+  useEffect(() => {
+    if (!supabase) return undefined;
+    supabase.auth.getSession().then(({ data: s }) => setUser(s.session?.user ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+    return () => sub.subscription.unsubscribe();
   }, []);
 
   const selectedFeature = useMemo(
@@ -29,6 +50,17 @@ export default function App() {
     () => data?.facilities.features.find((f) => f.properties.facility_id === selectedFacilityId) ?? null,
     [data, selectedFacilityId]
   );
+    // Copies each saved verdict onto its facility so the map can style it.
+  const mapFacilities = useMemo(() => {
+    if (!data) return null;
+    return {
+      ...data.facilities,
+      features: data.facilities.features.map((f) => {
+        const v = verdicts[f.properties.facility_id];
+        return v ? { ...f, properties: { ...f.properties, verdict: v.verdict } } : f;
+      }),
+    };
+  }, [data, verdicts]);
   const hasDetections = useMemo(
     () => data?.facilities.features.some((f) => f.properties.source === 'model') ?? false,
     [data]
@@ -41,6 +73,41 @@ export default function App() {
   function selectFacility(id) {
     setSelectedGeoid(null);
     setSelectedFacilityId(id);
+  }
+  // verdict is 'verified', 'rejected', or null to clear it. The screen
+  // updates first; if the save fails, it goes back and shows the error.
+  async function setVerdict(facility, verdict) {
+    const p = facility.properties;
+    const id = p.facility_id;
+    const [lon, lat] = facility.geometry.coordinates;
+    const previous = verdicts[id];
+    const record = verdict && {
+      verdict,
+      sport: p.sport,
+      lat,
+      lon,
+      confidence: p.confidence ?? null,
+      data_version: data.citySummary.data_version ?? null,
+      reviewed_by: user?.email ?? null,
+      reviewed_at: new Date().toISOString(),
+    };
+    const put = (value) =>
+      setVerdicts((prev) => {
+        const next = { ...prev };
+        if (value) next[id] = value;
+        else delete next[id];
+        return next;
+      });
+
+    put(record);
+    setVerdictError(null);
+    try {
+      if (record) await saveVerdict(id, record);
+      else await deleteVerdict(id);
+    } catch (e) {
+      put(previous);
+      setVerdictError(`Could not save: ${e.message}`);
+    }
   }
   function toggleDetections(on) {
     setShowDetections(on);
@@ -56,7 +123,7 @@ export default function App() {
     <div className="app">
       <MapView
         blockGroups={data.blockGroups}
-        facilities={data.facilities}
+        facilities={mapFacilities}
         sport={sport}
         showDetections={showDetections}
         selectedGeoid={selectedGeoid}
@@ -67,6 +134,7 @@ export default function App() {
       <header className="topbar">
         <h1>PlayMap</h1>
         {badge && <span className="badge">{badge}</span>}
+        <ReviewerSignIn user={user} />
       </header>
       <section className="sheet" aria-label="Map controls and details">
         <SportFilter chip={chip} onChange={setChip} />
@@ -77,7 +145,15 @@ export default function App() {
           onToggleDetections={toggleDetections}
         />
         {selectedFacility ? (
-          <FacilityPanel facility={selectedFacility} onClose={() => setSelectedFacilityId(null)} />
+            <FacilityPanel
+            facility={selectedFacility}
+            verdict={verdicts[selectedFacility.properties.facility_id]?.verdict ?? null}
+            reviewedBy={verdicts[selectedFacility.properties.facility_id]?.reviewed_by ?? null}
+            user={user}
+            verdictError={verdictError}
+            onVerdict={(v) => setVerdict(selectedFacility, v)}
+            onClose={() => setSelectedFacilityId(null)}
+          />
         ) : (
           <NeighborhoodPanel
             feature={selectedFeature}
@@ -85,7 +161,7 @@ export default function App() {
             onClose={() => setSelectedGeoid(null)}
           />
         )}
-        <ExportPanel recommendations={data.recommendations} />
+          <ExportPanel recommendations={data.recommendations}/>
       </section>
     </div>
   );

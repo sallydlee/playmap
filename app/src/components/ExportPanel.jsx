@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { SCENARIOS } from '../config.js';
-import { downloadRecommendationsCsv } from '../lib/exportCsv.js';
+import { downloadRecommendationsCsv} from '../lib/exportCsv.js';
 
-export default function ExportPanel({ recommendations }) {
+export default function ExportPanel({ recommendations}) {
   const [scenario, setScenario] = useState('');
   const count = recommendations.filter((r) => !scenario || r.scenario === scenario).length;
 

@@ -39,7 +39,7 @@ export const WALK_THRESHOLD_MIN = 10;
 export const SCORE_COLORS = ['#b2182b', '#ef8a62', '#ab6f96', '#67a9cf', '#2166ac'];
 export const MAX_SCORE = SCORE_COLORS.length - 1;
 
-// Facility dots
+// Facility dots (former mapped #203627, possible color #5740ff')
 export const FACILITY_COLORS = { mapped: '#203627', detection: '#E8FF40' };
 
 // Confidence bands come from the detection export. Their cutoffs are

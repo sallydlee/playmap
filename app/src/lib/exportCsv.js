@@ -29,16 +29,21 @@ export function recommendationsCsv(recommendations, scenario) {
 
 // Builds the CSV in the browser and starts a download. The byte-order mark
 // makes Excel read the file as UTF-8.
-export function downloadRecommendationsCsv(recommendations, scenario) {
-  const blob = new Blob(['﻿', recommendationsCsv(recommendations, scenario)], {
-    type: 'text/csv;charset=utf-8',
-  });
+function downloadCsv(text, filename) {
+  const blob = new Blob([String.fromCharCode(0xfeff), text], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `playmap_recommended_sites_${scenario ?? 'all_scenarios'}.csv`;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+export function downloadRecommendationsCsv(recommendations, scenario) {
+  downloadCsv(
+    recommendationsCsv(recommendations, scenario),
+    `playmap_recommended_sites_${scenario ?? 'all_scenarios'}.csv`
+  );
 }

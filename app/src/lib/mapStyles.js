@@ -30,14 +30,20 @@ export function blockGroupFill(sport) {
 const isDetection = ['==', ['get', 'source'], 'model'];
 export const facilityCircle = {
   'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3, 15, 7],
-  'circle-color': [
+    'circle-color': [
     'case',
+    ['==', ['get', 'verdict'], 'rejected'], '#bdbdbd',
     isDetection, FACILITY_COLORS.detection,
     ['coalesce', ['get', 'on_school_grounds'], false], '#ffffff',
     FACILITY_COLORS.mapped,
   ],
   'circle-stroke-color': FACILITY_COLORS.mapped,
-  'circle-stroke-width': ['case', isDetection, 1, 1.5],
+  'circle-stroke-width': [
+    'case',
+    ['==', ['get', 'verdict'], 'verified'], 2.5,
+    isDetection, 1,
+    1.5,
+  ],
 };
 // Draw detections under mapped facilities where they overlap.
 export const facilityLayout = { 'circle-sort-key': ['case', isDetection, 0, 1] };
