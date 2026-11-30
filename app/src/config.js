@@ -1,7 +1,6 @@
 // Central settings. Swap the basemap here if its terms change or it needs a key.
 
-// OpenFreeMap serves free vector basemaps with no API key. Confirm its terms
-// before launch; any MapLibre-compatible style URL works here.
+// OpenFreeMap serves free vector basemaps with no API key; any MapLibre-compatible style URL works here
 export const BASEMAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
 // Approximate center of Detroit.
@@ -20,8 +19,16 @@ export const DATA_FILES = {
 export const SPORTS = [
   { id: 'tennis_court', label: 'Tennis' },
   { id: 'basketball_court', label: 'Basketball' },
-  { id: 'rectangular_field', label: 'Soccer / Football' },
+  { id: 'rectangular_field', label: 'Soccer, Football' },
   { id: 'baseball_diamond', label: 'Baseball' },
+];
+
+export const FILTER_CHIPS = [
+  { key: 'tennis', label: 'Tennis', sport: 'tennis_court' },
+  { key: 'basketball', label: 'Basketball', sport: 'basketball_court' },
+  { key: 'soccer', label: 'Soccer', sport: 'rectangular_field' },
+  { key: 'football', label: 'Football', sport: 'rectangular_field' },
+  { key: 'baseball', label: 'Baseball', sport: 'baseball_diamond' },
 ];
 
 // A 10-minute walk, the goals document's access threshold. The model defines
@@ -29,12 +36,10 @@ export const SPORTS = [
 export const WALK_THRESHOLD_MIN = 10;
 
 // Access score 0 (no facility types within a 10-minute walk) to 4 (all four).
-// Low scores are the warm colors so gaps stand out.
 export const SCORE_COLORS = ['#b2182b', '#ef8a62', '#ab6f96', '#67a9cf', '#2166ac'];
 export const MAX_SCORE = SCORE_COLORS.length - 1;
 
-// Facility dots. Model detections use the brand lime so they read apart from
-// mapped (OSM) facilities and from the red-to-blue score scale.
+// Facility dots
 export const FACILITY_COLORS = { mapped: '#203627', detection: '#E8FF40' };
 
 // Confidence bands come from the detection export. Their cutoffs are

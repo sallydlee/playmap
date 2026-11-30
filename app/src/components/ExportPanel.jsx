@@ -20,7 +20,7 @@ export default function ExportPanel({ recommendations }) {
       </label>
       <div className="export-buttons">
         <button className="btn" onClick={() => downloadRecommendationsCsv(recommendations, scenario || null)}>
-          Download CSV ({count.toLocaleString()} sites)
+          Download CSV
         </button>
       </div>
     </div>

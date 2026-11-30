@@ -1,3 +1,4 @@
+import {FILTER_CHIPS} from './config.js';
 import { useEffect, useMemo, useState } from 'react';
 import MapView from './components/MapView.jsx';
 import SportFilter from './components/SportFilter.jsx';
@@ -10,7 +11,8 @@ import { loadData } from './lib/data.js';
 export default function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const [sport, setSport] = useState(null);
+  const [chip, setChip] = useState(null);
+  const sport = FILTER_CHIPS.find((c) => c.key === chip)?.sport ?? null;
   const [selectedGeoid, setSelectedGeoid] = useState(null);
   const [selectedFacilityId, setSelectedFacilityId] = useState(null);
   const [showDetections, setShowDetections] = useState(true);
@@ -67,7 +69,7 @@ export default function App() {
         {badge && <span className="badge">{badge}</span>}
       </header>
       <section className="sheet" aria-label="Map controls and details">
-        <SportFilter sport={sport} onChange={setSport} />
+        <SportFilter chip={chip} onChange={setChip} />
         <Legend
           sport={sport}
           hasDetections={hasDetections}

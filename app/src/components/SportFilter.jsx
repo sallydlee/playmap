@@ -1,20 +1,16 @@
-import { SPORTS } from '../config.js';
+import { FILTER_CHIPS } from '../config.js';
 
-export default function SportFilter({ sport, onChange }) {
+export default function SportFilter({ chip, onChange }) {
   return (
     <div className="chips" role="group" aria-label="Filter by sport">
-      <button className={!sport ? 'chip active' : 'chip'} onClick={() => onChange(null)}>
+      <button className={!chip ? 'chip active' : 'chip'} onClick={() => onChange(null)}>
         All sports
       </button>
-      {SPORTS.map((s) => (
-        <button
-          key={s.id}
-          className={sport === s.id ? 'chip active' : 'chip'}
-          onClick={() => onChange(s.id)}
-        >
-          {s.label}
-        </button>
-      ))}
+      {FILTER_CHIPS.map((c) => (
+  <button key={c.key} className={chip === c.key ? 'chip active' : 'chip'} onClick={() => onChange(c.key)}>
+    {c.label}
+  </button>
+))}
     </div>
   );
 }

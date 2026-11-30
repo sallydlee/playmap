@@ -3,7 +3,7 @@ import { SCENARIOS, SPORTS } from '../config.js';
 // Columns of the recommended-sites CSV, in order. geoids is a list in the
 // data and is joined with semicolons.
 const COLUMNS = [
-  'scenario', 'scenario_label', 'rank', 'site_id', 'park_id', 'park_name', 'sport', 'sport_label',
+  'scenario', 'scenario_label', 'rank', 'site_id', 'park_id', 'park_name', 'facility', 'sport_label',
   'lat', 'lon', 'cost_low', 'cost_typical', 'cost_high', 'maint_annual', 'cost_10yr',
   'residents_served', 'youth_served', 'cost_per_resident', 'geoids',
 ];
@@ -21,6 +21,7 @@ export function recommendationsCsv(recommendations, scenario) {
       ...r,
       scenario_label: SCENARIOS.find((s) => s.id === r.scenario)?.label ?? r.scenario,
       sport_label: SPORTS.find((s) => s.id === r.sport)?.label ?? r.sport,
+      facility: r.sport,
     }));
   const lines = [COLUMNS.join(','), ...rows.map((r) => COLUMNS.map((c) => cell(r[c])).join(','))];
   return lines.join('\r\n') + '\r\n';

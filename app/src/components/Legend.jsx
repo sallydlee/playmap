@@ -1,4 +1,4 @@
-import { FACILITY_COLORS, SCORE_COLORS, SPORTS } from '../config.js';
+import { FACILITY_COLORS, SCORE_COLORS } from '../config.js';
 
 function FacilityKey({ hasDetections, showDetections, onToggleDetections }) {
   return (
@@ -19,7 +19,7 @@ function FacilityKey({ hasDetections, showDetections, onToggleDetections }) {
 export default function Legend({ sport, ...facilityProps }) {
   const scale = sport ? (
     <div className="legend">
-      <span><i style={{ background: SCORE_COLORS[SCORE_COLORS.length - 1] }} /> {SPORTS.find((s) => s.id === sport)?.label} within a 10-min walk</span>
+            <span><i style={{ background: SCORE_COLORS[SCORE_COLORS.length - 1] }} /> Within a 10-min walk</span>
       <span><i style={{ background: SCORE_COLORS[0] }} /> Not within 10 min</span>
     </div>
   ) : (
